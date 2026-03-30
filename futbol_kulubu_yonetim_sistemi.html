@@ -1,0 +1,434 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); color: var(--color-text-primary); }
+.app { display: flex; height: 100vh; min-height: 600px; }
+.sidebar { width: 200px; min-width: 200px; background: var(--color-background-secondary); border-right: 0.5px solid var(--color-border-tertiary); padding: 16px 0; display: flex; flex-direction: column; }
+.sidebar-logo { padding: 8px 16px 20px; font-weight: 500; font-size: 15px; border-bottom: 0.5px solid var(--color-border-tertiary); margin-bottom: 8px; }
+.sidebar-logo span { font-size: 11px; color: var(--color-text-secondary); display: block; font-weight: 400; }
+.nav-item { padding: 8px 16px; font-size: 13px; cursor: pointer; border-radius: 0; display: flex; align-items: center; gap: 8px; color: var(--color-text-secondary); transition: background 0.1s; }
+.nav-item:hover { background: var(--color-background-primary); color: var(--color-text-primary); }
+.nav-item.active { background: var(--color-background-primary); color: var(--color-text-primary); font-weight: 500; border-right: 2px solid #378ADD; }
+.nav-icon { width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
+.main { flex: 1; overflow-y: auto; background: var(--color-background-tertiary); }
+.topbar { background: var(--color-background-primary); border-bottom: 0.5px solid var(--color-border-tertiary); padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; }
+.topbar h1 { font-size: 16px; font-weight: 500; }
+.btn { background: var(--color-background-primary); border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 6px 14px; font-size: 13px; cursor: pointer; color: var(--color-text-primary); }
+.btn:hover { background: var(--color-background-secondary); }
+.btn-primary { background: #185FA5; border-color: #185FA5; color: #fff; }
+.btn-primary:hover { background: #0C447C; }
+.content { padding: 20px; }
+.stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-bottom: 20px; }
+.stat-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 14px 16px; }
+.stat-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+.stat-value { font-size: 22px; font-weight: 500; }
+.stat-sub { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; }
+.stat-green { color: #3B6D11; }
+.stat-red { color: #A32D2D; }
+.stat-amber { color: #854F0B; }
+.card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); margin-bottom: 16px; overflow: hidden; }
+.card-header { padding: 14px 16px; border-bottom: 0.5px solid var(--color-border-tertiary); display: flex; align-items: center; justify-content: space-between; }
+.card-title { font-size: 14px; font-weight: 500; }
+.table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.table th { padding: 8px 16px; text-align: left; font-weight: 500; font-size: 12px; color: var(--color-text-secondary); border-bottom: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); }
+.table td { padding: 10px 16px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.table tr:last-child td { border-bottom: none; }
+.table tr:hover td { background: var(--color-background-secondary); }
+.badge { display: inline-block; padding: 2px 8px; border-radius: var(--border-radius-md); font-size: 11px; font-weight: 500; }
+.badge-green { background: #EAF3DE; color: #3B6D11; }
+.badge-red { background: #FCEBEB; color: #A32D2D; }
+.badge-amber { background: #FAEEDA; color: #854F0B; }
+.badge-blue { background: #E6F1FB; color: #185FA5; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.input { width: 100%; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 7px 10px; font-size: 13px; background: var(--color-background-primary); color: var(--color-text-primary); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.form-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; z-index: 100; }
+.modal { background: var(--color-background-primary); border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-lg); padding: 20px; width: 460px; max-width: 90vw; }
+.modal-title { font-size: 15px; font-weight: 500; margin-bottom: 16px; }
+.modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+.hidden { display: none !important; }
+.section-hidden { display: none; }
+.avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--color-background-info, #E6F1FB); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; color: #185FA5; }
+.search-bar { border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 6px 12px; font-size: 13px; background: var(--color-background-secondary); color: var(--color-text-primary); width: 200px; }
+.progress-bar { height: 6px; background: var(--color-background-secondary); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 3px; background: #378ADD; transition: width 0.3s; }
+.match-card { padding: 12px 16px; border-bottom: 0.5px solid var(--color-border-tertiary); display: flex; align-items: center; justify-content: space-between; }
+.match-card:last-child { border-bottom: none; }
+.teams { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; }
+.score { font-size: 18px; font-weight: 500; padding: 2px 12px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); }
+.tab-row { display: flex; gap: 4px; padding: 12px 16px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.tab { padding: 6px 14px; font-size: 13px; cursor: pointer; color: var(--color-text-secondary); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tab.active { color: var(--color-text-primary); border-bottom-color: #378ADD; font-weight: 500; }
+</style>
+
+<div class="app">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      ⚽ Kulüp Yönetimi
+      <span>v1.0</span>
+    </div>
+    <div class="nav-item active" onclick="showSection('dashboard')"><span class="nav-icon">▦</span> Dashboard</div>
+    <div class="nav-item" onclick="showSection('uyeler')"><span class="nav-icon">👤</span> Üyeler</div>
+    <div class="nav-item" onclick="showSection('aidat')"><span class="nav-icon">💳</span> Aidat Takibi</div>
+    <div class="nav-item" onclick="showSection('maclar')"><span class="nav-icon">🏟</span> Maçlar</div>
+    <div class="nav-item" onclick="showSection('duyurular')"><span class="nav-icon">📢</span> Duyurular</div>
+    <div class="nav-item" onclick="showSection('raporlar')"><span class="nav-icon">📊</span> Raporlar</div>
+  </div>
+
+  <div class="main">
+    <!-- DASHBOARD -->
+    <div id="section-dashboard">
+      <div class="topbar">
+        <h1>Dashboard</h1>
+        <div style="font-size:12px;color:var(--color-text-secondary)">Mart 2026</div>
+      </div>
+      <div class="content">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Toplam Üye</div>
+            <div class="stat-value">47</div>
+            <div class="stat-sub stat-green">+3 bu ay</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Aidat Ödenmiş</div>
+            <div class="stat-value">38</div>
+            <div class="stat-sub stat-green">%81 ödeme</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Gecikmiş Aidat</div>
+            <div class="stat-value">9</div>
+            <div class="stat-sub stat-red">₺4.500 borç</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Bu Ay Gelir</div>
+            <div class="stat-value">₺19.000</div>
+            <div class="stat-sub stat-amber">Hedef: ₺23.500</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Yaklaşan Maçlar</span><button class="btn" style="font-size:12px" onclick="showSection('maclar')">Tümü</button></div>
+            <div class="match-card">
+              <div>
+                <div class="teams">Fenerbahçe SK <span style="font-size:11px;color:var(--color-text-secondary)">vs</span> Galatasaray SK</div>
+                <div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px">5 Nisan 2026 · 15:00</div>
+              </div>
+              <span class="badge badge-blue">Ev</span>
+            </div>
+            <div class="match-card">
+              <div>
+                <div class="teams">Beşiktaş JK <span style="font-size:11px;color:var(--color-text-secondary)">vs</span> Fenerbahçe SK</div>
+                <div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px">12 Nisan 2026 · 19:30</div>
+              </div>
+              <span class="badge badge-amber">Deplasman</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span class="card-title">Son Ödeme Yapanlar</span></div>
+            <table class="table">
+              <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar">AY</div>Ahmet Yılmaz</div></td><td><span class="badge badge-green">Ödendi</span></td><td style="color:var(--color-text-secondary);font-size:12px">28 Mar</td></tr>
+              <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar">MK</div>Mehmet Koç</div></td><td><span class="badge badge-green">Ödendi</span></td><td style="color:var(--color-text-secondary);font-size:12px">27 Mar</td></tr>
+              <tr><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar">ZD</div>Zeynep Demir</div></td><td><span class="badge badge-green">Ödendi</span></td><td style="color:var(--color-text-secondary);font-size:12px">25 Mar</td></tr>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">Aidat Tahsilat Durumu — Mart 2026</span></div>
+          <div style="padding:16px">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px">
+              <span style="color:var(--color-text-secondary)">₺19.000 / ₺23.500</span>
+              <span style="font-weight:500">%81</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:81%"></div></div>
+            <div style="display:flex;gap:16px;margin-top:12px;font-size:12px;color:var(--color-text-secondary)">
+              <span>● <span style="color:#3B6D11">38 ödedi</span></span>
+              <span>● <span style="color:#A32D2D">9 bekliyor</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ÜYELER -->
+    <div id="section-uyeler" class="section-hidden">
+      <div class="topbar">
+        <h1>Üyeler</h1>
+        <div style="display:flex;gap:8px">
+          <input class="search-bar" placeholder="Üye ara..." id="search-uye" oninput="filterTable()">
+          <button class="btn btn-primary" onclick="document.getElementById('modal-uye').classList.remove('hidden')">+ Yeni Üye</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="card">
+          <table class="table" id="uye-table">
+            <thead><tr><th>Ad Soyad</th><th>Pozisyon</th><th>Telefon</th><th>Kayıt Tarihi</th><th>Aidat Durumu</th><th>İşlem</th></tr></thead>
+            <tbody id="uye-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- AİDAT TAKİBİ -->
+    <div id="section-aidat" class="section-hidden">
+      <div class="topbar">
+        <h1>Aidat Takibi</h1>
+        <button class="btn btn-primary" onclick="document.getElementById('modal-odeme').classList.remove('hidden')">+ Ödeme Kaydet</button>
+      </div>
+      <div class="content">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Mart tahsilatı</div><div class="stat-value">₺19.000</div></div>
+          <div class="stat-card"><div class="stat-label">Bekleyen</div><div class="stat-value stat-red">₺4.500</div></div>
+          <div class="stat-card"><div class="stat-label">Aylık aidat</div><div class="stat-value">₺500</div></div>
+          <div class="stat-card"><div class="stat-label">Yıllık toplam</div><div class="stat-value">₺47.200</div></div>
+        </div>
+        <div class="card">
+          <div class="tab-row">
+            <div class="tab active" onclick="switchTab(this,'tab-tum')">Tümü</div>
+            <div class="tab" onclick="switchTab(this,'tab-odendi')">Ödenmiş</div>
+            <div class="tab" onclick="switchTab(this,'tab-bekliyor')">Bekleyen</div>
+            <div class="tab" onclick="switchTab(this,'tab-gecikti')">Gecikmiş</div>
+          </div>
+          <table class="table">
+            <thead><tr><th>Üye</th><th>Dönem</th><th>Tutar</th><th>Ödeme Tarihi</th><th>Durum</th><th>Not</th></tr></thead>
+            <tbody id="aidat-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAÇLAR -->
+    <div id="section-maclar" class="section-hidden">
+      <div class="topbar">
+        <h1>Maçlar & Turnuvalar</h1>
+        <button class="btn btn-primary" onclick="document.getElementById('modal-mac').classList.remove('hidden')">+ Maç Ekle</button>
+      </div>
+      <div class="content">
+        <div class="card">
+          <table class="table">
+            <thead><tr><th>Tarih</th><th>Rakip</th><th>Konum</th><th>Skor</th><th>Sonuç</th><th>Not</th></tr></thead>
+            <tbody id="mac-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DUYURULAR -->
+    <div id="section-duyurular" class="section-hidden">
+      <div class="topbar">
+        <h1>Duyurular</h1>
+        <button class="btn btn-primary" onclick="document.getElementById('modal-duyuru').classList.remove('hidden')">+ Duyuru Ekle</button>
+      </div>
+      <div class="content" id="duyuru-list"></div>
+    </div>
+
+    <!-- RAPORLAR -->
+    <div id="section-raporlar" class="section-hidden">
+      <div class="topbar"><h1>Raporlar</h1></div>
+      <div class="content">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Aylık Aidat Tahsilatı</span></div>
+            <div style="padding:16px">
+              <div id="chart-bars"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Maç Sonuçları</span></div>
+            <div style="padding:16px;display:flex;gap:12px;align-items:center;justify-content:center">
+              <div style="text-align:center"><div style="font-size:28px;font-weight:500;color:#3B6D11">12</div><div style="font-size:12px;color:var(--color-text-secondary)">Galibiyet</div></div>
+              <div style="text-align:center"><div style="font-size:28px;font-weight:500;color:#854F0B">5</div><div style="font-size:12px;color:var(--color-text-secondary)">Beraberlik</div></div>
+              <div style="text-align:center"><div style="font-size:28px;font-weight:500;color:#A32D2D">4</div><div style="font-size:12px;color:var(--color-text-secondary)">Yenilgi</div></div>
+            </div>
+            <div style="padding:0 16px 16px">
+              <div class="progress-bar" style="height:10px"><div class="progress-fill" style="width:57%;background:#3B6D11"></div></div>
+              <div style="font-size:11px;color:var(--color-text-secondary);margin-top:6px">21 maçta %57 galibiyet oranı</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Üye Pozisyon Dağılımı</span></div>
+          <div style="padding:16px;display:flex;gap:8px;flex-wrap:wrap">
+            <div style="flex:1;min-width:100px;text-align:center;padding:12px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)"><div style="font-size:20px;font-weight:500">12</div><div style="font-size:12px;color:var(--color-text-secondary)">Forvet</div></div>
+            <div style="flex:1;min-width:100px;text-align:center;padding:12px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)"><div style="font-size:20px;font-weight:500">14</div><div style="font-size:12px;color:var(--color-text-secondary)">Orta saha</div></div>
+            <div style="flex:1;min-width:100px;text-align:center;padding:12px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)"><div style="font-size:20px;font-weight:500">13</div><div style="font-size:12px;color:var(--color-text-secondary)">Defans</div></div>
+            <div style="flex:1;min-width:100px;text-align:center;padding:12px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)"><div style="font-size:20px;font-weight:500">4</div><div style="font-size:12px;color:var(--color-text-secondary)">Kaleci</div></div>
+            <div style="flex:1;min-width:100px;text-align:center;padding:12px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)"><div style="font-size:20px;font-weight:500">4</div><div style="font-size:12px;color:var(--color-text-secondary)">Yönetim</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div id="modal-uye" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-title">Yeni Üye Ekle</div>
+    <div class="form-row"><div><div class="form-label">Ad</div><input class="input" id="uye-ad" placeholder="Ad"></div><div><div class="form-label">Soyad</div><input class="input" id="uye-soyad" placeholder="Soyad"></div></div>
+    <div class="form-row"><div><div class="form-label">Pozisyon</div><select class="input" id="uye-pozisyon"><option>Forvet</option><option>Orta saha</option><option>Defans</option><option>Kaleci</option><option>Yönetim</option></select></div><div><div class="form-label">Telefon</div><input class="input" id="uye-tel" placeholder="0555 000 0000"></div></div>
+    <div class="form-row"><div><div class="form-label">Doğum Tarihi</div><input class="input" type="date" id="uye-dob"></div><div><div class="form-label">Aidat (₺/ay)</div><input class="input" type="number" id="uye-aidat" value="500"></div></div>
+    <div class="modal-footer"><button class="btn" onclick="document.getElementById('modal-uye').classList.add('hidden')">İptal</button><button class="btn btn-primary" onclick="uyeEkle()">Kaydet</button></div>
+  </div>
+</div>
+
+<div id="modal-odeme" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-title">Ödeme Kaydet</div>
+    <div class="form-row"><div><div class="form-label">Üye</div><select class="input" id="odeme-uye-sec"></select></div><div><div class="form-label">Dönem</div><select class="input" id="odeme-donem"><option>Mart 2026</option><option>Şubat 2026</option><option>Ocak 2026</option><option>Aralık 2025</option></select></div></div>
+    <div class="form-row"><div><div class="form-label">Tutar (₺)</div><input class="input" type="number" id="odeme-tutar" value="500"></div><div><div class="form-label">Ödeme Tarihi</div><input class="input" type="date" id="odeme-tarih"></div></div>
+    <div style="margin-bottom:12px"><div class="form-label">Not (opsiyonel)</div><input class="input" id="odeme-not" placeholder="Banka havalesi, nakit..."></div>
+    <div class="modal-footer"><button class="btn" onclick="document.getElementById('modal-odeme').classList.add('hidden')">İptal</button><button class="btn btn-primary" onclick="odemeKaydet()">Kaydet</button></div>
+  </div>
+</div>
+
+<div id="modal-mac" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-title">Maç Ekle</div>
+    <div class="form-row"><div><div class="form-label">Tarih</div><input class="input" type="date" id="mac-tarih"></div><div><div class="form-label">Rakip</div><input class="input" id="mac-rakip" placeholder="Rakip takım adı"></div></div>
+    <div class="form-row"><div><div class="form-label">Konum</div><select class="input" id="mac-konum"><option>Ev</option><option>Deplasman</option><option>Nötr</option></select></div><div><div class="form-label">Skor (opsiyonel)</div><input class="input" id="mac-skor" placeholder="2-1"></div></div>
+    <div style="margin-bottom:12px"><div class="form-label">Not</div><input class="input" id="mac-not" placeholder="Turnuva, lig adı..."></div>
+    <div class="modal-footer"><button class="btn" onclick="document.getElementById('modal-mac').classList.add('hidden')">İptal</button><button class="btn btn-primary" onclick="macEkle()">Kaydet</button></div>
+  </div>
+</div>
+
+<div id="modal-duyuru" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-title">Duyuru Ekle</div>
+    <div style="margin-bottom:12px"><div class="form-label">Başlık</div><input class="input" id="duyuru-baslik" placeholder="Duyuru başlığı"></div>
+    <div style="margin-bottom:12px"><div class="form-label">İçerik</div><textarea class="input" id="duyuru-icerik" rows="4" placeholder="Duyuru metni..."></textarea></div>
+    <div class="modal-footer"><button class="btn" onclick="document.getElementById('modal-duyuru').classList.add('hidden')">İptal</button><button class="btn btn-primary" onclick="duyuruEkle()">Yayınla</button></div>
+  </div>
+</div>
+
+<script>
+let uyeler = [
+  {ad:'Ahmet Yılmaz',pozisyon:'Forvet',tel:'0532 111 2233',kayit:'2024-01-15',aidat:'odendi'},
+  {ad:'Mehmet Koç',pozisyon:'Defans',tel:'0533 222 3344',kayit:'2024-02-01',aidat:'odendi'},
+  {ad:'Zeynep Demir',pozisyon:'Orta saha',tel:'0541 333 4455',kayit:'2024-03-10',aidat:'odendi'},
+  {ad:'Can Şahin',pozisyon:'Kaleci',tel:'0545 444 5566',kayit:'2023-09-05',aidat:'bekliyor'},
+  {ad:'Elif Kurt',pozisyon:'Defans',tel:'0546 555 6677',kayit:'2023-11-20',aidat:'gecikti'},
+  {ad:'Burak Arslan',pozisyon:'Forvet',tel:'0552 666 7788',kayit:'2024-01-28',aidat:'odendi'},
+];
+let odemeler = [
+  {uye:'Ahmet Yılmaz',donem:'Mart 2026',tutar:500,tarih:'2026-03-28',durum:'odendi',not:'Banka havalesi'},
+  {uye:'Mehmet Koç',donem:'Mart 2026',tutar:500,tarih:'2026-03-27',durum:'odendi',not:'Nakit'},
+  {uye:'Zeynep Demir',donem:'Mart 2026',tutar:500,tarih:'2026-03-25',durum:'odendi',not:''},
+  {uye:'Can Şahin',donem:'Mart 2026',tutar:500,tarih:'-',durum:'bekliyor',not:''},
+  {uye:'Elif Kurt',donem:'Mart 2026',tutar:500,tarih:'-',durum:'gecikti',not:'Şubat borcu da var'},
+  {uye:'Burak Arslan',donem:'Mart 2026',tutar:500,tarih:'2026-03-20',durum:'odendi',not:''},
+];
+let maclar = [
+  {tarih:'2026-04-05',rakip:'Galatasaray SK',konum:'Ev',skor:'-',sonuc:'Bekliyor',not:'Lig'},
+  {tarih:'2026-03-22',rakip:'Trabzonspor',konum:'Ev',skor:'3-1',sonuc:'Galibiyet',not:'Lig'},
+  {tarih:'2026-03-08',rakip:'Beşiktaş JK',konum:'Deplasman',skor:'1-1',sonuc:'Beraberlik',not:'Lig'},
+  {tarih:'2026-02-22',rakip:'Başakşehir FK',konum:'Ev',skor:'2-0',sonuc:'Galibiyet',not:'Kupa'},
+];
+let duyurular = [
+  {baslik:'Nisan ayı antrenman programı yayınlandı',icerik:'Nisan ayı antrenman takvimi web sitemizde yayınlanmıştır. Tüm üyelerin takip etmesi rica olunur.',tarih:'30 Mart 2026'},
+  {baslik:'Aidat ödemeleri hatırlatması',icerik:'Mart ayı aidat ödemeleri için son gün 31 Marttır. Lütfen ödemenizi zamanında yapınız.',tarih:'25 Mart 2026'},
+];
+function showSection(id) {
+  document.querySelectorAll('[id^="section-"]').forEach(el => el.classList.add('section-hidden'));
+  document.getElementById('section-'+id).classList.remove('section-hidden');
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  if(id==='uyeler') renderUyeler();
+  if(id==='aidat') renderAidat();
+  if(id==='maclar') renderMaclar();
+  if(id==='duyurular') renderDuyurular();
+  if(id==='raporlar') renderChart();
+}
+function renderUyeler(data) {
+  data = data || uyeler;
+  const tbody = document.getElementById('uye-tbody');
+  tbody.innerHTML = data.map(u => {
+    const init = u.ad.split(' ').map(w=>w[0]).join('').slice(0,2);
+    const b = u.aidat==='odendi'?'badge-green':u.aidat==='bekliyor'?'badge-amber':'badge-red';
+    const txt = u.aidat==='odendi'?'Ödendi':u.aidat==='bekliyor'?'Bekliyor':'Gecikmiş';
+    return `<tr><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar">${init}</div>${u.ad}</div></td><td>${u.pozisyon}</td><td style="color:var(--color-text-secondary)">${u.tel}</td><td style="color:var(--color-text-secondary)">${u.kayit}</td><td><span class="badge ${b}">${txt}</span></td><td><button class="btn" style="font-size:11px;padding:3px 8px" onclick='sendPrompt("${u.ad} için ayrıntılı rapor göster")'>Detay ↗</button></td></tr>`;
+  }).join('');
+  const sel = document.getElementById('odeme-uye-sec');
+  if(sel) sel.innerHTML = uyeler.map(u=>`<option>${u.ad}</option>`).join('');
+}
+function filterTable() {
+  const q = document.getElementById('search-uye').value.toLowerCase();
+  renderUyeler(uyeler.filter(u=>u.ad.toLowerCase().includes(q)||u.pozisyon.toLowerCase().includes(q)));
+}
+function renderAidat(data) {
+  data = data || odemeler;
+  document.getElementById('aidat-tbody').innerHTML = data.map(o => {
+    const b = o.durum==='odendi'?'badge-green':o.durum==='bekliyor'?'badge-amber':'badge-red';
+    const txt = o.durum==='odendi'?'Ödendi':o.durum==='bekliyor'?'Bekliyor':'Gecikmiş';
+    return `<tr><td>${o.uye}</td><td>${o.donem}</td><td>₺${o.tutar}</td><td style="color:var(--color-text-secondary)">${o.tarih}</td><td><span class="badge ${b}">${txt}</span></td><td style="color:var(--color-text-secondary);font-size:12px">${o.not}</td></tr>`;
+  }).join('');
+}
+function switchTab(el, tid) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  if(tid==='tab-tum') renderAidat();
+  else if(tid==='tab-odendi') renderAidat(odemeler.filter(o=>o.durum==='odendi'));
+  else if(tid==='tab-bekliyor') renderAidat(odemeler.filter(o=>o.durum==='bekliyor'));
+  else renderAidat(odemeler.filter(o=>o.durum==='gecikti'));
+}
+function renderMaclar() {
+  document.getElementById('mac-tbody').innerHTML = maclar.map(m=>{
+    const b = m.sonuc==='Galibiyet'?'badge-green':m.sonuc==='Beraberlik'?'badge-amber':m.sonuc==='Yenilgi'?'badge-red':'badge-blue';
+    return `<tr><td style="color:var(--color-text-secondary)">${m.tarih}</td><td>${m.rakip}</td><td>${m.konum}</td><td style="font-weight:500">${m.skor}</td><td><span class="badge ${b}">${m.sonuc}</span></td><td style="color:var(--color-text-secondary);font-size:12px">${m.not}</td></tr>`;
+  }).join('');
+}
+function renderDuyurular() {
+  document.getElementById('duyuru-list').innerHTML = duyurular.map(d=>`
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-header"><span class="card-title">${d.baslik}</span><span style="font-size:12px;color:var(--color-text-secondary)">${d.tarih}</span></div>
+      <div style="padding:14px 16px;font-size:13px;color:var(--color-text-secondary)">${d.icerik}</div>
+    </div>`).join('');
+}
+function renderChart() {
+  const data = [{ay:'Eki',val:15},{ay:'Kas',val:18},{ay:'Ara',val:16},{ay:'Oca',val:21},{ay:'Şub',val:20},{ay:'Mar',val:19}];
+  const max = 23.5;
+  document.getElementById('chart-bars').innerHTML = `<div style="display:flex;align-items:flex-end;gap:8px;height:120px">` +
+    data.map(d=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+      <div style="font-size:10px;color:var(--color-text-secondary)">₺${d.val}K</div>
+      <div style="width:100%;background:#378ADD;border-radius:4px 4px 0 0;height:${Math.round(d.val/max*100)}px"></div>
+      <div style="font-size:11px;color:var(--color-text-secondary)">${d.ay}</div>
+    </div>`).join('') + `</div>`;
+}
+function uyeEkle() {
+  const ad = document.getElementById('uye-ad').value;
+  const soyad = document.getElementById('uye-soyad').value;
+  if(!ad||!soyad) return;
+  uyeler.push({ad:ad+' '+soyad, pozisyon:document.getElementById('uye-pozisyon').value, tel:document.getElementById('uye-tel').value||'-', kayit:new Date().toISOString().slice(0,10), aidat:'bekliyor'});
+  document.getElementById('modal-uye').classList.add('hidden');
+  renderUyeler();
+}
+function odemeKaydet() {
+  const uye = document.getElementById('odeme-uye-sec').value;
+  odemeler.unshift({uye, donem:document.getElementById('odeme-donem').value, tutar:parseInt(document.getElementById('odeme-tutar').value)||500, tarih:document.getElementById('odeme-tarih').value||new Date().toISOString().slice(0,10), durum:'odendi', not:document.getElementById('odeme-not').value});
+  const u = uyeler.find(x=>x.ad===uye);
+  if(u) u.aidat='odendi';
+  document.getElementById('modal-odeme').classList.add('hidden');
+  renderAidat();
+}
+function macEkle() {
+  const rakip = document.getElementById('mac-rakip').value;
+  if(!rakip) return;
+  const skor = document.getElementById('mac-skor').value||'-';
+  let sonuc = 'Bekliyor';
+  if(skor!=='-'&&skor.includes('-')){const p=skor.split('-').map(Number);sonuc=p[0]>p[1]?'Galibiyet':p[0]===p[1]?'Beraberlik':'Yenilgi';}
+  maclar.unshift({tarih:document.getElementById('mac-tarih').value||'-', rakip, konum:document.getElementById('mac-konum').value, skor, sonuc, not:document.getElementById('mac-not').value});
+  document.getElementById('modal-mac').classList.add('hidden');
+  renderMaclar();
+}
+function duyuruEkle() {
+  const baslik = document.getElementById('duyuru-baslik').value;
+  if(!baslik) return;
+  duyurular.unshift({baslik, icerik:document.getElementById('duyuru-icerik').value, tarih:new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})});
+  document.getElementById('modal-duyuru').classList.add('hidden');
+  renderDuyurular();
+}
+renderUyeler();
+</script>
